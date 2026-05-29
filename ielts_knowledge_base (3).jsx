@@ -433,7 +433,7 @@ const TEST_MODULES = [
   {
     name: "Reading",
     duration: "60 min",
-    sections: "3 passages",
+    sections: "Academic: 3 passages · General: 3 sections (~5 texts)",
     qtypes: "True/False/Not Given, Matching headings, MCQs, Fill blanks",
     skills: "Skimming, scanning, main ideas",
     tip: "Don't read the full text first — find keywords.",
@@ -579,7 +579,7 @@ const SPEAKING_PARTS = [
   },
   {
     part: "Part 3 — Two-way Discussion",
-    timing: "4–5 min",
+    timing: "7–8 min",
     detail: "Abstract discussion thematically linked to the Part 2 topic.",
   },
 ];
@@ -621,6 +621,38 @@ const LISTENING_BANDS = [
   ["16–17", "5"],
   ["13–15", "4.5"],
   ["10–12", "4"],
+];
+
+// Academic Reading — anchored to official IDP India figures
+// (IDP publishes: 15→5, 23→6, 30→7, 35→8 — full table aligns with these)
+const ACADEMIC_READING_BANDS = [
+  ["39–40", "9"],
+  ["37–38", "8.5"],
+  ["35–36", "8"],
+  ["33–34", "7.5"],
+  ["30–32", "7"],
+  ["27–29", "6.5"],
+  ["23–26", "6"],
+  ["19–22", "5.5"],
+  ["15–18", "5"],
+  ["13–14", "4.5"],
+  ["10–12", "4"],
+];
+
+// General Training Reading — anchored to official IDP India figures
+// (IDP publishes: 15→4, 23→5, 30→6, 34→7, 38→8 — more answers needed for the same band)
+const GT_READING_BANDS = [
+  ["40", "9"],
+  ["39", "8.5"],
+  ["37–38", "8"],
+  ["36", "7.5"],
+  ["34–35", "7"],
+  ["32–33", "6.5"],
+  ["30–31", "6"],
+  ["27–29", "5.5"],
+  ["23–26", "5"],
+  ["19–22", "4.5"],
+  ["15–18", "4"],
 ];
 
 // ---- READY RECKONER DATA (verified May 2026) ----
@@ -899,7 +931,10 @@ function ReadingPanel() {
     <div>
       <SectionTitle accent={acc}>Reading</SectionTitle>
       <p style={pLead}>
-        3 passages · 20 minutes each · roughly 13–14 questions per section.
+        60 minutes · 40 questions ·{" "}
+        <b>Academic:</b> 3 long passages ·{" "}
+        <b>General Training:</b> 3 sections with ~5 shorter texts (everyday,
+        workplace, then one longer general-interest text).
       </p>
 
       <Card accent={acc} style={{ marginBottom: 14 }}>
@@ -1115,30 +1150,62 @@ function BandsPanel() {
 
       <Card accent={acc}>
         <h3 style={h3}>Listening Band Scores (raw → band)</h3>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))",
-            gap: 8,
-          }}
-        >
-          {LISTENING_BANDS.map(([range, band]) => (
-            <div key={range} style={scoreCell(acc)}>
-              <div style={{ fontSize: ".8rem", color: C.muted }}>{range}</div>
-              <div
-                style={{
-                  fontFamily: FONT_DISPLAY,
-                  fontSize: "1.5rem",
-                  fontWeight: 600,
-                  color: acc,
-                }}
-              >
-                {band}
-              </div>
-            </div>
-          ))}
-        </div>
+        <p style={{ ...li, color: C.muted, marginBottom: 10 }}>
+          One unified table — Academic and General Training use the same scale.
+        </p>
+        <BandGrid rows={LISTENING_BANDS} acc={acc} />
       </Card>
+
+      <Card accent={MODULES.reading.accent} style={{ marginTop: 14 }}>
+        <h3 style={h3}>Academic Reading Band Scores</h3>
+        <p style={{ ...li, color: C.muted, marginBottom: 10 }}>
+          Academic passages are denser, so fewer correct answers are needed for
+          the same band. Anchor points published by IDP: 15→5, 23→6, 30→7,
+          35→8.
+        </p>
+        <BandGrid rows={ACADEMIC_READING_BANDS} acc={MODULES.reading.accent} />
+      </Card>
+
+      <Card accent={MODULES.reading.accent} style={{ marginTop: 14 }}>
+        <h3 style={h3}>General Training Reading Band Scores</h3>
+        <p style={{ ...li, color: C.muted, marginBottom: 10 }}>
+          GT texts are everyday/workplace material — easier, so you need{" "}
+          <b>more</b> correct answers for the same band. IDP anchors: 15→4,
+          23→5, 30→6, 34→7, 38→8.
+        </p>
+        <BandGrid rows={GT_READING_BANDS} acc={MODULES.reading.accent} />
+        <p style={{ ...li, color: C.muted, fontSize: ".8rem", marginTop: 10, fontStyle: "italic" }}>
+          Conversion is indicative — Cambridge adjusts slightly per test version.
+        </p>
+      </Card>
+    </div>
+  );
+}
+
+function BandGrid({ rows, acc }) {
+  return (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))",
+        gap: 8,
+      }}
+    >
+      {rows.map(([range, band]) => (
+        <div key={range} style={scoreCell(acc)}>
+          <div style={{ fontSize: ".8rem", color: C.muted }}>{range}</div>
+          <div
+            style={{
+              fontFamily: FONT_DISPLAY,
+              fontSize: "1.5rem",
+              fontWeight: 600,
+              color: acc,
+            }}
+          >
+            {band}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
