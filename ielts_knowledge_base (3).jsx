@@ -243,6 +243,33 @@ function MatchHeadingsViz() {
   );
 }
 
+// --- GT Writing: letter format visual ---
+function LetterFormatViz() {
+  return (
+    <VizFrame title="GT Task 1 letter — greeting · body · closing" h="180">
+      <rect x="30" y="15" width="260" height="155" rx="6" fill="#fff" stroke={C.line} />
+      {/* greeting */}
+      <text x="42" y="33" fontSize="9" fill={C.rust} fontWeight="bold">Dear John,</text>
+      <text x="200" y="33" fontSize="7" fill={C.muted} fontStyle="italic">← greeting</text>
+      {/* body paragraphs */}
+      {[55, 85, 115].map((y, i) => (
+        <g key={i}>
+          <rect x="42" y={y} width="180" height="3" fill={C.line} />
+          <rect x="42" y={y + 6} width="200" height="3" fill={C.line} />
+          <rect x="42" y={y + 12} width="160" height="3" fill={C.line} />
+          <text x="250" y={y + 8} fontSize="7" fill={C.muted} fontStyle="italic">
+            bullet {i + 1}
+          </text>
+        </g>
+      ))}
+      {/* closing */}
+      <text x="42" y="155" fontSize="9" fill={C.rust} fontWeight="bold">Best wishes,</text>
+      <text x="42" y="167" fontSize="8.5" fill={C.ink}>Laurel</text>
+      <text x="200" y="160" fontSize="7" fill={C.muted} fontStyle="italic">← closing</text>
+    </VizFrame>
+  );
+}
+
 // --- Speaking: cue card visual ---
 function CueCardViz() {
   return (
@@ -442,9 +469,9 @@ const TEST_MODULES = [
     name: "Writing",
     duration: "60 min",
     sections: "2 tasks",
-    qtypes: "Task 1 (chart/letter), Task 2 (essay)",
+    qtypes: "Task 1 — Academic: chart/diagram report · GT: letter (formal/informal)  |  Task 2 — essay (same for both)",
     skills: "Grammar, vocabulary, idea development",
-    tip: "20 min on Task 1, 40 min on Task 2.",
+    tip: "20 min on Task 1, 40 min on Task 2. Task 2 carries double weight.",
   },
   {
     name: "Speaking",
@@ -553,6 +580,55 @@ const ESSAY_TYPES = [
   "Two-part Essay",
   "Advantages & Disadvantages Essay",
   "Direct Question Essay",
+];
+
+// ---- GT Writing Task 1: Letter (per IDP article) ----
+const GT_LETTER_FEATURES = [
+  "Purpose of the letter is clearly presented",
+  "Tone of the letter is appropriate (formal / informal)",
+  "All bullet points from the prompt are presented and extended",
+  "Format is correct — greeting, body, closing",
+];
+
+const GT_LETTER_TYPES = [
+  {
+    style: "Formal",
+    items: [
+      "Letter of complaint (product, service, experience)",
+      "Letter of request (refund, repair, reservation)",
+      "Letter of enquiry (information, booking)",
+      "Letter of recommendation (job, colleague)",
+      "Letter of suggestion (ideas, plans, solutions)",
+    ],
+  },
+  {
+    style: "Informal",
+    items: [
+      "Letter of invitation (party, dinner, celebration)",
+      "Letter of request (asking for advice / help)",
+      "Letter of thanks or appreciation",
+      "Letter of suggestion (ideas, plans, solutions)",
+    ],
+  },
+];
+
+const GT_TONE_PAIRS = [
+  ["Request", "Ask"],
+  ["Purchase", "Buy"],
+  ["Could / Would", "Can / Will"],
+  ["At your earliest convenience", "When you are free"],
+  ["Respond", "Write back / reply"],
+  ["Cannot", "Can't"],
+  ["Furthermore", "And / also"],
+  ["Can I suggest", "Can I tell you"],
+  ["As you described above", "As I mentioned before"],
+  ["Yours sincerely / faithfully", "Best wishes / love"],
+];
+
+const GT_SALUTATIONS = [
+  ["Dear Sir / Madam", "Yours faithfully", "Formal — recipient unknown"],
+  ["Dear Mr / Ms Smith", "Yours sincerely", "Formal — recipient named"],
+  ["Dear John", "Best wishes / Kind regards", "Informal — friend or colleague"],
 ];
 
 const CHART_TYPES = [
@@ -981,18 +1057,21 @@ function ReadingPanel() {
 
 function WritingPanel() {
   const acc = MODULES.writing.accent;
-  const [tab, setTab] = useState("task1");
+  const [tab, setTab] = useState("task1ac");
   return (
     <div>
       <SectionTitle accent={acc}>Writing</SectionTitle>
       <p style={pLead}>
-        Task 1 — report (150 words, 20 min) · Task 2 — essay (250 words, 40
-        min).
+        60 minutes · 2 tasks. <b>Task 1</b> (150 words, 20 min) differs by test
+        type — Academic = report on a chart/diagram; General Training = letter.
+        <b> Task 2</b> (250 words, 40 min) is an essay, the same format for
+        both. Task 2 carries double weightage.
       </p>
 
-      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+      <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
         {[
-          ["task1", "Task 1 · Report"],
+          ["task1ac", "Task 1 · Academic (Report)"],
+          ["task1gt", "Task 1 · General (Letter)"],
           ["task2", "Task 2 · Essay"],
         ].map(([id, lbl]) => (
           <button
@@ -1005,13 +1084,16 @@ function WritingPanel() {
         ))}
       </div>
 
-      {tab === "task1" && (
+      {/* -------- ACADEMIC TASK 1 -------- */}
+      {tab === "task1ac" && (
         <div style={{ display: "grid", gap: 14 }}>
           <Card accent={acc}>
             <h3 style={h3}>Chart &amp; Diagram Types — Visual Guide</h3>
             <p style={{ ...li, color: C.muted, marginBottom: 4 }}>
-              Illustrative examples for explaining each Task 1 visual to
-              students. (Teaching aids — not actual test items.)
+              Academic Task 1 = report the information from a visual (line
+              graph, bar chart, pie, table, process or map). 150 words.
+              Illustrative examples below — teaching aids, not actual test
+              items.
             </p>
             <div
               style={{
@@ -1051,6 +1133,107 @@ function WritingPanel() {
         </div>
       )}
 
+      {/* -------- GENERAL TRAINING TASK 1 (LETTER) -------- */}
+      {tab === "task1gt" && (
+        <div style={{ display: "grid", gap: 14 }}>
+          <Card accent={acc}>
+            <h3 style={h3}>What Examiners Look For (Task Achievement)</h3>
+            <p style={{ ...li, color: C.muted, marginBottom: 8 }}>
+              Per IDP IELTS — four features that drive your task-achievement
+              score on a GT letter.
+            </p>
+            <ol style={ol}>
+              {GT_LETTER_FEATURES.map((f) => (
+                <li key={f} style={li}>{f}</li>
+              ))}
+            </ol>
+            <div style={{ maxWidth: 360, marginTop: 8 }}>
+              <LetterFormatViz />
+            </div>
+          </Card>
+
+          <Card accent={acc}>
+            <h3 style={h3}>Letter Types — Formal vs Informal</h3>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                gap: 14,
+              }}
+            >
+              {GT_LETTER_TYPES.map((grp) => (
+                <div key={grp.style}>
+                  <Pill accent={acc}>{grp.style}</Pill>
+                  <ul style={{ ...ul, marginTop: 6 }}>
+                    {grp.items.map((it) => (
+                      <li key={it} style={li}>{it}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <Card accent={acc}>
+            <h3 style={h3}>Greeting → Closing must match</h3>
+            <table style={feeTable}>
+              <thead>
+                <tr>
+                  <th style={{ ...feeTd, fontWeight: 600 }}>Greeting</th>
+                  <th style={{ ...feeTd, fontWeight: 600 }}>Closing</th>
+                  <th style={{ ...feeTd, fontWeight: 600 }}>When to use</th>
+                </tr>
+              </thead>
+              <tbody>
+                {GT_SALUTATIONS.map(([g, c, w]) => (
+                  <tr key={g}>
+                    <td style={feeTd}><b style={{ color: acc }}>{g}</b></td>
+                    <td style={feeTd}><b style={{ color: acc }}>{c}</b></td>
+                    <td style={{ ...feeTd, color: C.muted }}>{w}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+
+          <Card accent={acc}>
+            <h3 style={h3}>Tone — Formal ↔ Informal Pairs</h3>
+            <p style={{ ...li, color: C.muted, marginBottom: 8 }}>
+              Teach students these as paired upgrades. The same idea, two
+              registers.
+            </p>
+            <table style={feeTable}>
+              <thead>
+                <tr>
+                  <th style={{ ...feeTd, fontWeight: 600 }}>Formal</th>
+                  <th style={{ ...feeTd, fontWeight: 600 }}>Informal</th>
+                </tr>
+              </thead>
+              <tbody>
+                {GT_TONE_PAIRS.map(([f, i]) => (
+                  <tr key={f}>
+                    <td style={feeTd}>{f}</td>
+                    <td style={{ ...feeTd, color: C.muted }}>{i}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+
+          <Card accent={acc}>
+            <h3 style={h3}>Coaching Note — Handle the Bullet Points</h3>
+            <p style={li}>
+              Every GT prompt gives three bullet points. <b>All three</b> must
+              be addressed. Watch for hidden multi-part bullets — "describe
+              when <i>and</i> why", or plurals like "types of accommodation"
+              (means more than one). Each bullet earns its own paragraph in the
+              body. No addresses required.
+            </p>
+          </Card>
+        </div>
+      )}
+
+      {/* -------- TASK 2 -------- */}
       {tab === "task2" && (
         <div style={{ display: "grid", gap: 14 }}>
           <Card accent={acc}>
@@ -1069,7 +1252,8 @@ function WritingPanel() {
               Identify the essay type from the prompt first — the structure
               follows from it. A 250-word essay needs an introduction, two
               developed body paragraphs, and a conclusion, written in roughly 40
-              minutes.
+              minutes. Task 2 is the same for Academic and General Training,
+              and counts for two-thirds of the Writing band.
             </p>
           </Card>
         </div>
